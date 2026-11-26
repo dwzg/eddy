@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="18 18 72 72" role="img" aria-label="Eddy logo: five sprockets, the middle one highlighted">
+  <rect x="18" y="18" width="72" height="72" rx="16" fill="#202124"/>
+  <rect x="33" y="48" width="6" height="12" rx="1.5" fill="#9AA0A6"/>
+  <rect x="42" y="44" width="6" height="20" rx="1.5" fill="#9AA0A6"/>
+  <rect x="51" y="39" width="6" height="30" rx="1.5" fill="#FFFFFF"/>
+  <rect x="60" y="35" width="6" height="38" rx="1.5" fill="#9AA0A6"/>
+  <rect x="69" y="31" width="6" height="46" rx="1.5" fill="#9AA0A6"/>
+</svg>

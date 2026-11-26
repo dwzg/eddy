@@ -63,8 +63,8 @@ object Commands {
     val SETTINGS_WRITES: Set<Int> = setOf(CALIBRATION_STEP, SET_TOTAL_GEARS, SET_GEAR_POSITION, SET_MODE, KEEP_AWAKE, BUTTON_MAP, SHIFT)
 
     /**
-     * Everything Eddy may send. 0x95 is allowed only as a calibration step (see
-     * [PAYLOAD_RULES]). Deliberately absent: 0x94 (set current gear), 0x62 (continuous shift), 0xBA (factory reset), 0x90 (shutdown), 0x65 (pairing),
+     * Everything Eddy may send. 0x95 is allowed only with the payloads in
+     * [PAYLOAD_RULES] (calibration step or trim). Deliberately absent: 0x94 (set current gear), 0x62 (continuous shift), 0xBA (factory reset), 0x90 (shutdown), 0x65 (pairing),
      * 0x66 (chain protection), firmware upgrade and all front-derailleur commands.
      */
     val ALLOWED: Set<Int> = READ_ONLY + SETTINGS_WRITES

@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import app.eddy.CalibrationMode
 import app.eddy.EddyViewModel
 import app.eddy.UiState
+import java.util.Locale
 
 /* Initial calibration: Setup-tab card and the guided three-step screen. */
 
@@ -73,7 +74,7 @@ fun CalibrationCard(state: UiState, onOpen: () -> Unit, onMeasure: () -> Unit) {
         }
         Spacer(Modifier.height(4.dp))
         TextButton(onClick = onMeasure, enabled = state.canWrite, modifier = Modifier.fillMaxWidth()) {
-            Text(state.stepSize?.let { "Step size ≈ ${"%.1f".format(it.unitsPerStep)} units · measure again" } ?: "Measure the step size")
+            Text(state.stepSize?.let { "Step size ≈ ${"%.1f".format(Locale.US, it.unitsPerStep)} units · measure again" } ?: "Measure the step size")
         }
     }
 }

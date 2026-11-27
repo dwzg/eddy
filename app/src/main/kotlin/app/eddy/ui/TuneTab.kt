@@ -50,6 +50,7 @@ import app.eddy.UiState
 import app.eddy.core.GuidedSweep
 import app.eddy.core.Tuning
 import app.eddy.protocol.Listen
+import java.util.Locale
 
 /** Beyond this distance from the starting value the rider gets a gentle warning (the vendor's dealer limit is 200). */
 internal const val LARGE_CHANGE = 150
@@ -298,7 +299,7 @@ private fun GearRow(
                 saving -> CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 1.5.dp)
                 else -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     if (delta != 0) Text(
-                        "%+d".format(delta),
+                        "%+d".format(Locale.US, delta),
                         style = MaterialTheme.typography.labelLarge.merge(Numeric),
                         color = if (kotlin.math.abs(delta) > LARGE_CHANGE) StatusColors.warn else MaterialTheme.colorScheme.primary,
                     )

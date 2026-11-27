@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import app.eddy.UiState
 import app.eddy.protocol.Listen
 import app.eddy.protocol.EdsWriter
+import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -245,7 +246,7 @@ private fun TrimControls(state: UiState, gear: Int, inGear: Boolean, onTrim: (up
             t.before == t.after -> "The derailleur accepted the trim, but its stored position didn't change." to StatusColors.warn
             else -> (
                 "Last trim: ${t.before ?: "?"} → ${t.after}" +
-                    (t.before?.let { " (%+d)".format(t.after - it) } ?: "") +
+                    (t.before?.let { " (%+d)".format(Locale.US, t.after - it) } ?: "") +
                     (if (t.reported) ", reported by the derailleur" else ", read back (no 0x68 report came)")
                 ) to MaterialTheme.colorScheme.onSurfaceVariant
         }
@@ -268,8 +269,8 @@ private fun TrimButton(label: String, description: String, enabled: Boolean, onC
 private fun DeltaChip(delta: Int) {
     val (text, color) = when {
         delta == 0 -> "unchanged" to MaterialTheme.colorScheme.onSurfaceVariant
-        kotlin.math.abs(delta) > LARGE_CHANGE -> "%+d from start".format(delta) to StatusColors.warn
-        else -> "%+d from start".format(delta) to MaterialTheme.colorScheme.primary
+        kotlin.math.abs(delta) > LARGE_CHANGE -> "%+d from start".format(Locale.US, delta) to StatusColors.warn
+        else -> "%+d from start".format(Locale.US, delta) to MaterialTheme.colorScheme.primary
     }
     Surface(shape = CircleShape, color = color.copy(alpha = 0.12f), contentColor = color) {
         Text(text, style = MaterialTheme.typography.labelMedium.merge(Numeric), modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))

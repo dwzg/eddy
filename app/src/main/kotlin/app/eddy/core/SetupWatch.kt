@@ -4,6 +4,7 @@ import app.eddy.OutsideChanges
 import app.eddy.protocol.ButtonMap
 import app.eddy.protocol.InvalidSettingException
 import app.eddy.protocol.KnownSetup
+import java.util.Locale
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
@@ -51,7 +52,7 @@ class SetupWatch internal constructor(private val core: Core, private val stand:
         val target = core.now.outsideChanges?.previous ?: return
         val now = core.now.knownSetup ?: return
         core.state.update { it.copy(outsideChanges = null) }
-        val date = DateTimeFormatter.ofPattern("d MMM, HH:mm").format(Instant.ofEpochMilli(target.at).atZone(ZoneId.systemDefault()))
+        val date = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.US).format(Instant.ofEpochMilli(target.at).atZone(ZoneId.systemDefault()))
         apply(target, "Put back as it was on $date", undoTo = now)
     }
 

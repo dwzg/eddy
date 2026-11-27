@@ -1,5 +1,6 @@
 package app.eddy.protocol
 
+import java.util.Locale
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -88,7 +89,7 @@ class TrafficLog(private val clock: () -> Long = System::nanoTime) {
     private val _lines = ArrayList<String>()
     val lines: List<String> get() = synchronized(_lines) { _lines.toList() }
 
-    private fun stamp() = "%9.3f".format((clock() - t0) / 1e9)
+    private fun stamp() = "%9.3f".format(Locale.US, (clock() - t0) / 1e9)
     private fun add(line: String) = synchronized(_lines) { _lines += line }
 
     fun tx(data: ByteArray, note: String = "") = add("${stamp()} TX ${data.hex()}" + if (note.isEmpty()) "" else "   # $note")

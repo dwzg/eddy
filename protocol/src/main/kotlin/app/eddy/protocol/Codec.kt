@@ -1,5 +1,7 @@
 package app.eddy.protocol
 
+import java.util.Locale
+
 /**
  * Wheeltop EDS "FE frame" codec.
  *
@@ -159,8 +161,8 @@ class FrameAssembler(
 fun ByteArray.u8(i: Int): Int = this[i].toInt() and 0xFF
 fun ByteArray.u16(i: Int): Int = (u8(i) shl 8) or u8(i + 1)
 fun ByteArray.u16le(i: Int): Int = u8(i) or (u8(i + 1) shl 8)
-fun ByteArray.hex(): String = joinToString(" ") { "%02x".format(it.toInt() and 0xFF) }
-fun Int.hex2(): String = "0x%02X".format(this)
+fun ByteArray.hex(): String = joinToString(" ") { "%02x".format(Locale.US, it.toInt() and 0xFF) }
+fun Int.hex2(): String = "0x%02X".format(Locale.US, this)
 
 /** Parses "fe 32 00 11" (spaces optional) into bytes. */
 fun hexBytes(s: String): ByteArray {

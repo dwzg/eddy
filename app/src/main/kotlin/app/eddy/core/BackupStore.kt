@@ -2,6 +2,7 @@ package app.eddy.core
 
 import app.eddy.BackupInfo
 import app.eddy.protocol.Snapshot
+import java.util.Locale
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -35,7 +36,7 @@ class BackupStore(private val dir: File, private val io: CoroutineDispatcher) {
                     val gears = snap.gearTable.ifEmpty { snap.config?.parsed?.gearPositions.orEmpty() }
                     BackupInfo(
                         file = f.name,
-                        label = at.format(DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm")),
+                        label = at.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.US)),
                         summary = if (gears.isEmpty()) "no gear table" else "${gears.size} gears · ${gears.values.first()}…${gears.values.last()}",
                         gears = gears,
                     )
@@ -47,7 +48,7 @@ class BackupStore(private val dir: File, private val io: CoroutineDispatcher) {
         const val MAX_LISTED = 30
 
         fun stamp(millis: Boolean = false): String =
-            LocalDateTime.now().format(DateTimeFormatter.ofPattern(if (millis) "yyyyMMdd-HHmmss-SSS" else "yyyyMMdd-HHmmss"))
+            LocalDateTime.now().format(DateTimeFormatter.ofPattern(if (millis) "yyyyMMdd-HHmmss-SSS" else "yyyyMMdd-HHmmss", Locale.US))
         fun safeName(name: String?): String = (name ?: "eds").replace(Regex("[^A-Za-z0-9_-]+"), "_").trim('_')
         fun exportName(deviceName: String?): String = "eddy_${stamp()}_${safeName(deviceName)}.json"
     }

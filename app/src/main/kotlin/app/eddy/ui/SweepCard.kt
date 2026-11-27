@@ -40,6 +40,7 @@ import app.eddy.SweepState
 import app.eddy.UiState
 import app.eddy.core.GuidedSweep
 import app.eddy.protocol.EdsWriter
+import java.util.Locale
 
 private fun gearList(gears: List<Int>): String =
     if (gears.size == 1) "gear ${gears.first()}" else "gears ${gears.joinToString()}"
@@ -127,7 +128,7 @@ fun SweepCard(state: UiState, sweep: SweepState, total: Int, actions: GuidedSwee
             val adjusted = sweep.sweep.adjusted
             if (adjusted != 0) {
                 Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f), contentColor = MaterialTheme.colorScheme.primary) {
-                    Text("%+d at this stop".format(adjusted), style = MaterialTheme.typography.labelMedium.merge(Numeric), modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
+                    Text("%+d at this stop".format(Locale.US, adjusted), style = MaterialTheme.typography.labelMedium.merge(Numeric), modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp))
                 }
             }
         }
@@ -211,7 +212,7 @@ private fun SweepSummary(state: UiState, sweep: SweepState, actions: GuidedSweep
                     Text("Gear $gear", style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
                     Text("$was → $now", style = MaterialTheme.typography.bodyLarge.merge(Numeric))
                     Text(
-                        "%+d".format(now - was),
+                        "%+d".format(Locale.US, now - was),
                         style = MaterialTheme.typography.bodyLarge.merge(Numeric),
                         color = MaterialTheme.colorScheme.primary,
                         textAlign = TextAlign.End,

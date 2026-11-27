@@ -1,5 +1,6 @@
 package app.eddy.protocol
 
+import java.util.Locale
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.time.Instant
@@ -80,7 +81,7 @@ class EdsReader(val link: EdsLink) {
     suspend fun readMac(component: Component): String {
         val p = link.request(Commands.DEVICE_MAC, byteArrayOf(component.code.toByte()), note = "MAC of ${component.label}").payload
         if (p.size < 7) throw ProtocolException("short MAC reply: ${p.hex()}")
-        return (1..6).joinToString(":") { "%02X".format(p.u8(it)) }
+        return (1..6).joinToString(":") { "%02X".format(Locale.US, p.u8(it)) }
     }
 
     /** 0xFA header, then one 0xFB per 16-byte pack; CRC-checked over the whole blob. */
@@ -96,7 +97,7 @@ class EdsReader(val link: EdsLink) {
             onProgress(i + 1, total)
         }
         val actual = Crc16.modbus(blob)
-        if (actual != crc) throw ProtocolException("config CRC mismatch: expected %04X, got %04X".format(crc, actual))
+        if (actual != crc) throw ProtocolException("config CRC mismatch: expected %04X, got %04X".format(Locale.US, crc, actual))
         val text = DeviceConfig.blobToText(blob)
         return ConfigSnapshot(total, deviceType, text, DeviceConfig.parse(text).entries)
     }

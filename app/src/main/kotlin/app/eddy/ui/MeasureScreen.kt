@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import app.eddy.EddyViewModel
 import app.eddy.UiState
 import app.eddy.protocol.StepSize
+import java.util.Locale
 
 /* Measure how far one calibration step moves the derailleur (roadmap item 6). */
 
@@ -299,7 +300,7 @@ private fun Result(state: UiState, vm: EddyViewModel, net: Int, busy: Boolean, s
                 if (size == null) {
                     Text("No result: the gear table has no usable gap between gear 1 and gear 2.", style = MaterialTheme.typography.bodyMedium)
                 } else {
-                    Text("≈ ${"%.1f".format(size.unitsPerStep)} units per step", style = MaterialTheme.typography.headlineSmall)
+                    Text("≈ ${"%.1f".format(Locale.US, size.unitsPerStep)} units per step", style = MaterialTheme.typography.headlineSmall)
                     Spacer(Modifier.height(4.dp))
                     Text(
                         "${size.steps} steps covered gear 1 → gear 2, which the gear table puts ${size.gap} units apart. " +
@@ -356,7 +357,7 @@ private fun Counter(value: Int, label: String, state: UiState, buttons: @Composa
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             state.stepSize?.let {
                 Text(
-                    "Last measured: ≈ ${"%.1f".format(it.unitsPerStep)} units per step",
+                    "Last measured: ≈ ${"%.1f".format(Locale.US, it.unitsPerStep)} units per step",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

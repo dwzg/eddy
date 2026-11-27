@@ -6,6 +6,7 @@ import app.eddy.protocol.InvalidSettingException
 import app.eddy.protocol.NoReplyException
 import app.eddy.protocol.ShiftCheck
 import app.eddy.protocol.StepSize
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -195,7 +196,7 @@ class Calibration internal constructor(private val core: Core) {
         val s = core.session
         if (s != null && !s.demo && s.address != null) core.store.putString(stepSizeKey(s.address), size.toJson())
         core.state.update { it.copy(stepSize = size) }
-        core.toast("Saved: one step ≈ ${"%.1f".format(size.unitsPerStep)} units")
+        core.toast("Saved: one step ≈ ${"%.1f".format(Locale.US, size.unitsPerStep)} units")
     }
 
     private fun stepSizeKey(address: String) = "stepSize:$address"

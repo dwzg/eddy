@@ -34,6 +34,7 @@ import androidx.compose.material3.FilledTonalButton
 import app.eddy.protocol.SetupChange
 import app.eddy.OutsideChanges
 import app.eddy.protocol.describeFault
+import java.util.Locale
 
 @Composable
 fun StatusTab(state: UiState, contentPadding: PaddingValues, onPutBack: () -> Unit, onKeepChanges: () -> Unit) {
@@ -169,8 +170,8 @@ private fun BatteryCard(state: UiState) {
         Spacer(Modifier.height(12.dp))
         val left = status?.leftShifterVolts?.takeIf { it > 0 } ?: cfg?.leftShifterVolts
         val right = status?.rightShifterVolts?.takeIf { it > 0 } ?: cfg?.rightShifterVolts
-        KeyValueRow("Left shifter (CR2032)", left?.let { "%.2f V".format(it) } ?: "asleep", mono = true)
-        KeyValueRow("Right shifter (CR2032)", right?.let { "%.2f V".format(it) } ?: "asleep", mono = true)
+        KeyValueRow("Left shifter (CR2032)", left?.let { "%.2f V".format(Locale.US, it) } ?: "asleep", mono = true)
+        KeyValueRow("Right shifter (CR2032)", right?.let { "%.2f V".format(Locale.US, it) } ?: "asleep", mono = true)
     }
 }
 
@@ -186,8 +187,8 @@ private fun lowBatteryWarning(state: UiState): String? {
         state.batteryPercent?.takeIf { it < DERAILLEUR_LOW_PERCENT }?.let { add("the derailleur is at $it %") }
         val left = snap.status?.leftShifterVolts?.takeIf { it > 0 } ?: cfg?.leftShifterVolts
         val right = snap.status?.rightShifterVolts?.takeIf { it > 0 } ?: cfg?.rightShifterVolts
-        left?.takeIf { it < COIN_CELL_LOW_VOLTS }?.let { add("the left shifter's coin cell is at %.2f V".format(it)) }
-        right?.takeIf { it < COIN_CELL_LOW_VOLTS }?.let { add("the right shifter's coin cell is at %.2f V".format(it)) }
+        left?.takeIf { it < COIN_CELL_LOW_VOLTS }?.let { add("the left shifter's coin cell is at %.2f V".format(Locale.US, it)) }
+        right?.takeIf { it < COIN_CELL_LOW_VOLTS }?.let { add("the right shifter's coin cell is at %.2f V".format(Locale.US, it)) }
     }
     if (parts.isEmpty()) return null
     return parts.joinToString(", and ").replaceFirstChar { it.uppercase() } + ". Charge or replace it before your next ride."
@@ -204,7 +205,7 @@ private fun LowBatteryCard(text: String) {
 @Composable
 private fun OutsideChangesCard(state: UiState, oc: OutsideChanges, onPutBack: () -> Unit, onKeep: () -> Unit) {
     val date = java.time.Instant.ofEpochMilli(oc.previous.at).atZone(java.time.ZoneId.systemDefault())
-        .format(java.time.format.DateTimeFormatter.ofPattern("d MMM, HH:mm"))
+        .format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm", Locale.US))
     val gears = oc.changes.filterIsInstance<SetupChange.Gear>()
     SectionCard(
         title = "Changed since you last connected",

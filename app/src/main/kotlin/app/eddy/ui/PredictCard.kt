@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import app.eddy.UiState
 import app.eddy.protocol.Predict
 import app.eddy.protocol.Prediction
+import java.util.Locale
 import kotlin.math.abs
 
 /** "Predict the rest": learn the pattern from a few tuned gears and propose the others. */
@@ -113,7 +114,7 @@ private fun PredictionDialog(p: Prediction, onDismiss: () -> Unit, onApply: (Set
                         }
                         Text("${proposal.from} → ${proposal.to}", style = MaterialTheme.typography.bodyMedium.merge(Numeric))
                         Text(
-                            "%+d".format(proposal.delta),
+                            "%+d".format(Locale.US, proposal.delta),
                             style = MaterialTheme.typography.bodyMedium.merge(Numeric),
                             color = if (abs(proposal.delta) > LARGE_PREDICTED_CHANGE) StatusColors.warn else MaterialTheme.colorScheme.primary,
                             textAlign = TextAlign.End,
@@ -144,4 +145,4 @@ private fun PredictionDialog(p: Prediction, onDismiss: () -> Unit, onApply: (Set
 private const val LARGE_PREDICTED_CHANGE = 150
 
 private fun range(lo: Int, hi: Int): String =
-    if (lo == hi) "%+d".format(lo) else "%+d to %+d".format(lo, hi)
+    if (lo == hi) "%+d".format(Locale.US, lo) else "%+d to %+d".format(Locale.US, lo, hi)

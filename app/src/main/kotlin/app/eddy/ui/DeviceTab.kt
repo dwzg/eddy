@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.eddy.BackupInfo
 import app.eddy.UiState
+import java.util.Locale
 
 @Composable
 fun DeviceTab(
@@ -141,7 +142,7 @@ private fun RawConfig(text: String?, packs: Int?, deviceType: Int?) {
         AnimatedVisibility(open) {
             Column(Modifier.padding(top = 16.dp)) {
                 Text(
-                    "$packs packs · device type 0x%02X".format(deviceType ?: 0),
+                    "$packs packs · device type 0x%02X".format(Locale.US, deviceType ?: 0),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -160,7 +161,7 @@ private fun RawConfig(text: String?, packs: Int?, deviceType: Int?) {
 /** The 0x68 reports received this session: when the derailleur sends them is still an open question. */
 @Composable
 private fun PositionReportsCard(state: UiState) {
-    val fmt = java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss")
+    val fmt = java.time.format.DateTimeFormatter.ofPattern("HH:mm:ss", Locale.US)
     SectionCard(
         title = "Position reports (0x68)",
         subtitle = "The derailleur sends these by itself, apparently after a trim: the gear and the position it stored.",

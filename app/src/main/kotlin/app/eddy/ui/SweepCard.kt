@@ -88,7 +88,7 @@ fun SweepCard(state: UiState, sweep: SweepState, total: Int, actions: GuidedSwee
     val stops = sweep.sweep.stops
     val value = state.displayedPosition(stop.gear)
     val range = EdsWriter.allowedRange(stop.gear, state.gears)
-    val ready = state.connected && !sweep.moving && sweep.stalled == null && value != null
+    val ready = state.canChange && !sweep.moving && sweep.stalled == null && value != null
 
     SectionCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -147,7 +147,7 @@ fun SweepCard(state: UiState, sweep: SweepState, total: Int, actions: GuidedSwee
                 Text(sweep.stalled, style = MaterialTheme.typography.bodyMedium, color = StatusColors.warn)
                 Spacer(Modifier.height(8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = actions::retry, enabled = state.connected) { Text("Try again") }
+                    FilledTonalButton(onClick = actions::retry, enabled = state.canChange) { Text("Try again") }
                     TextButton(onClick = actions::stop) { Text("Stop here") }
                 }
             }

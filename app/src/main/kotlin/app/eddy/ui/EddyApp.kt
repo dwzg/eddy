@@ -124,6 +124,7 @@ private fun MainScreen(state: UiState, vm: EddyViewModel) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             when {
                                 state.demo -> StatusPill("Demo", MaterialTheme.colorScheme.tertiary)
+                                state.connected && state.modelCheck?.writable == false -> StatusPill("Read-only", StatusColors.warn)
                                 state.connected -> StatusPill("Connected", StatusColors.good)
                                 else -> StatusPill("Not connected", StatusColors.bad)
                             }
@@ -139,7 +140,7 @@ private fun MainScreen(state: UiState, vm: EddyViewModel) {
                     }
                 },
                 actions = {
-                    IconButton(onClick = vm::refresh, enabled = state.canWrite) {
+                    IconButton(onClick = vm::refresh, enabled = state.canRead) {
                         Icon(Icons.Default.Refresh, contentDescription = "Read everything again")
                     }
                 },
@@ -162,6 +163,7 @@ private fun MainScreen(state: UiState, vm: EddyViewModel) {
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
             AnimatedVisibility(!state.connected) { ConnectionLostBanner(state.error, vm::reconnect) }
+            state.modelCheck?.takeIf { !it.writable }?.reason?.let { ReadOnlyBanner(it) }
             AnimatedVisibility(state.writing != null || state.reading) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 6.dp)) {
                     Text(state.writing ?: "Reading…", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -195,6 +197,16 @@ private fun MainScreen(state: UiState, vm: EddyViewModel) {
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ReadOnlyBanner(reason: String) {
+    Surface(color = MaterialTheme.colorScheme.secondaryContainer, contentColor = MaterialTheme.colorScheme.onSecondaryContainer) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp)) {
+            Text("Read-only", style = MaterialTheme.typography.titleSmall)
+            Text(reason, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

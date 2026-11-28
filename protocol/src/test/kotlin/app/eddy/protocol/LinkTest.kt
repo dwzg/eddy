@@ -60,6 +60,8 @@ class LinkTest {
         assertEquals(29, cfg.packs)
         assertEquals(0x51, cfg.deviceType)
         assertEquals("12102112", cfg.parsed.keySwitch)
+        // the real GeX passes the model guard
+        assertTrue(ModelCheck.of(cfg.parsed, "EDS GeX").writable)
         assertEquals("22.4,3", cfg.entries["H_Ver"])
         assertEquals(HEALTHY_TABLE, snap.gearTable.values.toList())
         assertEquals(snap.gearTable, cfg.parsed.gearPositions)

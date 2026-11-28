@@ -3,7 +3,9 @@ package app.eddy.core
 import app.eddy.UiMessage
 import app.eddy.UiState
 import app.eddy.protocol.DisconnectedException
+import app.eddy.protocol.EdsLink
 import app.eddy.protocol.EdsReader
+import app.eddy.protocol.ModelCheck
 import app.eddy.protocol.EdsWriter
 import app.eddy.protocol.HandshakeFailedException
 import app.eddy.protocol.ButtonMap
@@ -43,6 +45,7 @@ class MemoryStore : KeyValueStore {
 /** One connection to a derailleur: lives as long as [scope]. */
 internal class Session(
     val scope: CoroutineScope,
+    val link: EdsLink,
     val reader: EdsReader,
     val writer: EdsWriter,
     val name: String,
@@ -122,9 +125,12 @@ internal class Core(
         val table = snap.gearTable.ifEmpty { snap.config?.parsed?.gearPositions.orEmpty() }
         val cfg = snap.config?.parsed
         if (!s.demo) backups.save(snap)
+        // the model decides whether this session may write; once confirmed, a later read can't undo it
+        val check = ModelCheck.of(cfg, s.name).takeIf { it.writable || !s.link.writable } ?: now.modelCheck
+        if (check?.writable == true && !s.link.writable) s.link.allowWrites()
         state.update {
             it.copy(
-                phase = Phase.Main, reading = false, snapshot = snap,
+                phase = Phase.Main, reading = false, snapshot = snap, modelCheck = check,
                 liveGear = snap.currentGear ?: it.liveGear,
                 liveBatteryPercent = snap.status?.rearBatteryPercent ?: it.liveBatteryPercent,
                 gears = table,

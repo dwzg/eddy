@@ -120,8 +120,9 @@ class Eddy(
             var mine: Session? = null
             try {
                 connection = open(this)
-                val link = EdsLink(connection.transport)
-                mine = Session(this, EdsReader(link), EdsWriter(link), name, address, demo)
+                // read-only until readEverything confirms a supported model
+                val link = EdsLink(connection.transport, writable = false)
+                mine = Session(this, link, EdsReader(link), EdsWriter(link), name, address, demo)
                 core.session = mine
                 core.state.update { it.copy(connected = true) }
 
@@ -142,8 +143,10 @@ class Eddy(
                 core.state.update { it.copy(stepSize = calibration.loadStepSize(mine)) }
                 setupWatch.startWatching(mine)
                 stand.forget()
-                stand.cleanUpAfterUncleanExit(mine)
-                stand.apply()
+                if (link.writable) {
+                    stand.cleanUpAfterUncleanExit(mine)
+                    stand.apply()
+                }
                 awaitCancellation()
             } catch (e: CancellationException) {
                 throw e
@@ -188,7 +191,7 @@ class Eddy(
     }
 
     fun refresh() {
-        if (!core.now.canWrite) return
+        if (!core.now.canRead) return
         core.launch { s ->
             core.runWrite(null) {
                 core.readEverything(s, firstRead = false)

@@ -89,6 +89,11 @@ described in [protocol.md](protocol.md).
   payload `01`–`04` (`01`/`02` calibration steps, allowed only in gear 1; `03`/`04` trim,
   never in gear 1). Shifts, calibration steps and trims are never retried, so a lost
   reply can't turn into two moves.
+- Model guard: each session opens the link read-only (only the read set goes out).
+  `ModelCheck` unlocks writes only when the config block's `H_NAME` names an EDS GeX
+  and no front derailleur reports in (`Q_TOTAL` 0, `Q_Ver` 0.0). The Bluetooth name
+  alone never unlocks anything. Other models (TX, TXR, TXTT, OX, OX2) and unreadable
+  configs stay read-only for the whole session, with a banner explaining why.
 - Blocked: `0x94`, `0x62`, `0xBA` factory reset, `0x90`, pairing, firmware
   upgrade and all front-derailleur commands. Tests check that each of these
   never reaches the device.

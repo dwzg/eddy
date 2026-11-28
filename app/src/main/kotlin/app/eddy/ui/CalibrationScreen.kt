@@ -220,7 +220,7 @@ private fun Prepare(
                     Spacer(Modifier.height(12.dp))
                     FilledTonalButton(
                         onClick = onShiftToOne,
-                        enabled = state.connected && !state.shifting && gear != null && situation != CalibrationMode.CountHigher,
+                        enabled = state.canChange && !state.shifting && gear != null && situation != CalibrationMode.CountHigher,
                         modifier = Modifier.fillMaxWidth(),
                     ) { Text(if (state.shifting) "Shifting…" else "Shift to gear 1") }
                 }
@@ -285,7 +285,7 @@ private fun Align(state: UiState, vm: EddyViewModel, onDone: () -> Unit) {
     val mode = cal?.mode ?: CalibrationMode.Normal
     val inGearOne = state.currentGear == 1
     val gateOk = inGearOne || mode == CalibrationMode.CountHigher
-    val canStep = gateOk && state.connected && !state.reading && state.writing == null
+    val canStep = gateOk && state.canChange && !state.reading && state.writing == null
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PagePadding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             SectionCard(
@@ -368,7 +368,7 @@ private fun Align(state: UiState, vm: EddyViewModel, onDone: () -> Unit) {
                 ) { Text("Back to start") }
                 Button(
                     onClick = onDone,
-                    enabled = state.connected && cal?.stepping != true && state.writing == null,
+                    enabled = state.canChange && cal?.stepping != true && state.writing == null,
                     modifier = Modifier.weight(1f).height(52.dp),
                 ) { Text("Done") }
             }

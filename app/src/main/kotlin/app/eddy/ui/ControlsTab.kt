@@ -99,13 +99,13 @@ private fun ButtonsCard(state: UiState, onApply: (ButtonMap) -> Unit) {
                         selected = value == 1,
                         onClick = { draft = slot.set(d, 1) },
                         shape = SegmentedButtonDefaults.itemShape(0, 2),
-                        enabled = state.connected,
+                        enabled = state.canChange,
                     ) { Text("Harder") }
                     SegmentedButton(
                         selected = value == 2,
                         onClick = { draft = slot.set(d, 2) },
                         shape = SegmentedButtonDefaults.itemShape(1, 2),
-                        enabled = state.connected,
+                        enabled = state.canChange,
                     ) { Text("Easier") }
                 }
             }

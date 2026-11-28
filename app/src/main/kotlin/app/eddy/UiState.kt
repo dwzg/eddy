@@ -4,6 +4,7 @@ import app.eddy.ble.ScanHit
 import app.eddy.protocol.ButtonMap
 import app.eddy.protocol.CassetteProfile
 import app.eddy.protocol.KnownSetup
+import app.eddy.protocol.ModelCheck
 import app.eddy.protocol.Predict
 import app.eddy.protocol.Prediction
 import app.eddy.protocol.ReadProgress
@@ -133,6 +134,8 @@ data class UiState(
     val predictedGears: Set<Int> = emptySet(),
     /** The rider's saved cassette profiles, newest first. */
     val cassettes: List<CassetteProfile> = emptyList(),
+    /** Which model this is and whether Eddy may change it, from the first read. */
+    val modelCheck: ModelCheck? = null,
     val error: String? = null,
     val message: UiMessage? = null,
 ) {
@@ -145,7 +148,12 @@ data class UiState(
     val totalGears: Int? get() = snapshot?.config?.parsed?.totalGears ?: gears.size.takeIf { it > 0 }
     val currentGear: Int? get() = liveGear ?: snapshot?.currentGear
     val batteryPercent: Int? get() = liveBatteryPercent ?: snapshot?.status?.rearBatteryPercent
-    val canWrite: Boolean get() = connected && !reading && writing == null
+    /** Null until the first read; see [ModelCheck]. */
+    val readOnly: Boolean get() = modelCheck?.writable != true
+    /** Connected to a derailleur Eddy may change (whether or not something is running now). */
+    val canChange: Boolean get() = connected && !readOnly
+    val canRead: Boolean get() = connected && !reading && writing == null
+    val canWrite: Boolean get() = canRead && !readOnly
     fun displayedPosition(gear: Int): Int? = gearDrafts[gear] ?: gears[gear]
     /** Gears changed since connecting. Gear 1 only changes by calibration, which has no revert. */
     val changedGears: Set<Int> get() = gears.filter { (g, v) -> g != 1 && baselineGears[g] != null && baselineGears[g] != v }.keys

@@ -82,7 +82,7 @@ fun DeviceTab(
                             Text(b.label, style = MaterialTheme.typography.bodyLarge)
                             Text(b.summary, style = MaterialTheme.typography.bodySmall.merge(MonoNumbers), color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        TextButton(onClick = { restoreCandidate = b }, enabled = state.connected && b.gears.isNotEmpty() && !state.demo) {
+                        TextButton(onClick = { restoreCandidate = b }, enabled = state.canChange && b.gears.isNotEmpty() && !state.demo) {
                             Text("Restore")
                         }
                     }

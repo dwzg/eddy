@@ -30,7 +30,7 @@ class Tuning internal constructor(private val core: Core, private val cassettes:
 
     fun setTarget(gear: Int, value: Int) {
         val st = core.now
-        if (core.session == null || !st.connected || gear == 1) return // gear 1 is the calibration anchor
+        if (core.session == null || !st.canChange || gear == 1) return // gear 1 is the calibration anchor
         core.touch()
         val v = value.coerceIn(EdsWriter.allowedRange(gear, st.gears))
         core.state.update { it.copy(gearDrafts = it.gearDrafts + (gear to v), quietGears = it.quietGears - gear, predictedGears = it.predictedGears - gear) }
@@ -177,7 +177,7 @@ class Tuning internal constructor(private val core: Core, private val cassettes:
         val st = core.now
         val current = st.currentGear ?: return
         val total = st.totalGears ?: return
-        if (!st.connected || st.shifting) return
+        if (!st.canChange || st.shifting) return
         core.launch { s ->
             core.state.update { it.copy(shifting = true) }
             core.runWrite(null) {
@@ -192,7 +192,7 @@ class Tuning internal constructor(private val core: Core, private val cassettes:
     fun goToGear(target: Int) {
         val st = core.now
         val total = st.totalGears ?: return
-        if (!st.connected || st.shifting || target !in 1..total) return
+        if (!st.canChange || st.shifting || target !in 1..total) return
         core.launch { s ->
             core.state.update { it.copy(shifting = true) }
             core.runWrite(null) { core.shiftTo(s, target) }

@@ -39,15 +39,21 @@ class EddyTest {
     private class Rig(val eddy: Eddy, val fake: FakeEds)
 
     /** Connect to a fresh simulated GeX (as a real, non-demo device, so records and backups are kept). */
-    private suspend fun TestScope.connect(startGear: Int = 5, gears: List<Int>? = null): Rig {
+    private suspend fun TestScope.connect(
+        startGear: Int = 5,
+        gears: List<Int>? = null,
+        name: String = "EDS GeX",
+        setup: FakeEds.() -> Unit = {},
+    ): Rig {
         // its own scope on the test dispatcher: advanceUntilIdle() runs it (it skips backgroundScope),
         // and an unparented Job so the never-ending session doesn't keep runTest waiting
         val scope = CoroutineScope(coroutineContext + Job())
         sessions += scope
         val eddy = Eddy(scope, store, dir, io = StandardTestDispatcher(testScheduler))
         var fake: FakeEds? = null
-        eddy.connect("EDS GeX", ADDRESS, demo = false) { scope ->
+        eddy.connect(name, ADDRESS, demo = false) { scope ->
             val f = if (gears != null) FakeEds(scope, gears = gears, startGear = startGear) else FakeEds(scope, startGear = startGear)
+            f.setup()
             fake = f
             Connection(f)
         }
@@ -69,6 +75,41 @@ class EddyTest {
         assertEquals(ADDRESS, store.getString("address"))
         assertEquals(1, st.backups.size)
         assertNotNull(store.getString("lastSeen:$ADDRESS"))
+    }
+
+    @Test
+    fun aGexMayBeChanged() = runTest {
+        val st = connect().eddy.state.value
+        assertFalse(st.readOnly)
+        assertTrue(st.canWrite)
+    }
+
+    @Test
+    fun anotherModelIsReadOnlyAndNothingIsWritten() = runTest {
+        val rig = connect(name = "EDS TX") { modelName = "EDS TX"; frontGears = 2 }
+        val st = rig.eddy.state.value
+        assertTrue(st.readOnly)
+        assertFalse(st.canWrite)
+        assertFalse(st.canChange)
+        assertTrue(st.canRead)
+        assertNotNull(st.modelCheck?.reason)
+        assertEquals(12, st.gears.size) // still reads everything
+        assertEquals(1, st.backups.size)
+
+        rig.eddy.tuning.nudge(3, 5)
+        rig.eddy.tuning.shift(up = true)
+        rig.eddy.settings.setRacing(true)
+        rig.eddy.refresh()
+        advanceUntilIdle()
+        val writes = rig.fake.received.map { it.cmd }.filter { it !in Commands.READ_ONLY }
+        assertEquals(emptyList(), writes)
+        assertTrue(rig.eddy.state.value.readOnly)
+    }
+
+    @Test
+    fun aGexNameInBluetoothAloneDoesNotUnlockWrites() = runTest {
+        val rig = connect(name = "EDS GeX") { modelName = "EDS OX2.0" }
+        assertTrue(rig.eddy.state.value.readOnly)
     }
 
     @Test

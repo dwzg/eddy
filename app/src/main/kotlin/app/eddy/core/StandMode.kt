@@ -43,7 +43,7 @@ class StandMode internal constructor(private val core: Core) {
     internal fun apply() {
         val st = core.now
         // Racing keeps it awake anyway; unknown mode: don't guess
-        if (users == 0 || awakeSent || busy || st.racing != false || !st.connected) return
+        if (users == 0 || awakeSent || busy || st.racing != false || !st.canChange) return
         busy = true
         core.launch { s ->
             try {

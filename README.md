@@ -77,6 +77,10 @@ Needs Android 12 or later. Updates from the releases page install over the top.
 
 - Eddy only sends the commands it needs. Everything else, including factory reset and
   firmware updates, is refused before it reaches the derailleur, and tests check that.
+- Only the EDS GeX can be changed. Every connection starts read-only, and writes are
+  unlocked only when the derailleur's own configuration names a GeX with no front
+  derailleur. Other Wheeltop models (TX, TXR, TXTT, OX, OX2) can be read and backed up,
+  but Eddy won't change them.
 - Gear 1 is never written: it's the calibration anchor. Calibration steps are only sent
   when the derailleur reports gear 1.
 - Shifts and calibration steps are never retried, so a lost reply can't move the

@@ -82,7 +82,7 @@ internal fun TunerCard(
     val range = EdsWriter.allowedRange(gear, state.gears)
     val saving = gear in state.savingGears || gear in state.gearDrafts
     val inGear = state.currentGear == gear || state.reseating == gear
-    val enabled = state.connected && value != null
+    val enabled = state.canChange && value != null
 
     SectionCard(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -195,13 +195,13 @@ internal fun TunerCard(
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (!inGear && state.currentGear != null) {
-                FilledTonalButton(onClick = onGoToGear, enabled = state.connected && !state.shifting) {
+                FilledTonalButton(onClick = onGoToGear, enabled = state.canChange && !state.shifting) {
                     Text("Shift to gear $gear")
                 }
             }
             Spacer(Modifier.weight(1f))
             AnimatedVisibility(delta != 0) {
-                TextButton(onClick = onRevert, enabled = state.connected) { Text("Revert to $original") }
+                TextButton(onClick = onRevert, enabled = state.canChange) { Text("Revert to $original") }
             }
         }
         if (total > 0) Spacer(Modifier.height(0.dp))

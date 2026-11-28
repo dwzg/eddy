@@ -106,8 +106,21 @@ class EdsLink(
     private val transport: Transport,
     val traffic: TrafficLog = TrafficLog(),
     private val allowed: Set<Int> = Commands.ALLOWED,
+    writable: Boolean = true,
 ) {
     @Volatile var key: Int = 0
+
+    /**
+     * When false, only [Commands.READ_ONLY] commands go out, whatever [allowed] says. Eddy opens
+     * every session read-only and calls [allowWrites] once it has confirmed a supported model.
+     */
+    @Volatile var writable: Boolean = writable
+        private set
+
+    fun allowWrites() {
+        writable = true
+        traffic.note("writes allowed")
+    }
 
     private val lock = Any()
     private val pending = HashMap<Int, CompletableDeferred<Frame>>()
@@ -145,8 +158,13 @@ class EdsLink(
         }
     }
 
-    private suspend fun send(cmd: Int, payload: ByteArray, note: String) {
+    private fun check(cmd: Int) {
         if (cmd !in allowed) throw RefusedCommandException(cmd)
+        if (!writable && cmd !in Commands.READ_ONLY) throw RefusedCommandException(cmd, "this session is read-only")
+    }
+
+    private suspend fun send(cmd: Int, payload: ByteArray, note: String) {
+        check(cmd)
         Commands.PAYLOAD_RULES[cmd]?.let { ok -> if (!ok(payload)) throw RefusedCommandException(cmd, "payload ${payload.hex()} is not allowed") }
         closedReason?.let { throw DisconnectedException(it) }
         val raw = FeCodec.encode(Frame(cmd, payload, key))
@@ -161,7 +179,7 @@ class EdsLink(
         retries: Int = 2,
         note: String = "",
     ): Frame = requestMutex.withLock {
-        if (cmd !in allowed) throw RefusedCommandException(cmd)
+        check(cmd)
         for (attempt in 0..retries) {
             val waiter = CompletableDeferred<Frame>()
             synchronized(lock) { pending[cmd] = waiter }

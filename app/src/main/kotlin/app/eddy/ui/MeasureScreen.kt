@@ -187,7 +187,7 @@ private fun Prepare(state: UiState, onShiftToOne: () -> Unit, onNext: () -> Unit
                 trailing = { StatusPill(if (inGearOne) "Gear 1" else "Gear ${state.currentGear ?: "?"}", if (inGearOne) StatusColors.good else StatusColors.warn) },
             ) {
                 if (!inGearOne) {
-                    FilledTonalButton(onClick = onShiftToOne, enabled = state.connected && !state.shifting, modifier = Modifier.fillMaxWidth()) {
+                    FilledTonalButton(onClick = onShiftToOne, enabled = state.canChange && !state.shifting, modifier = Modifier.fillMaxWidth()) {
                         Text(if (state.shifting) "Shifting…" else "Shift to gear 1")
                     }
                     Spacer(Modifier.height(8.dp))
@@ -212,7 +212,7 @@ private fun Prepare(state: UiState, onShiftToOne: () -> Unit, onNext: () -> Unit
 
 @Composable
 private fun Direction(state: UiState, vm: EddyViewModel, net: Int, busy: Boolean, onAnswer: (towardBigger: Boolean) -> Unit) {
-    val canStep = state.currentGear == 1 && state.connected && state.writing == null && !state.reading
+    val canStep = state.currentGear == 1 && state.canChange && state.writing == null && !state.reading
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PagePadding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
             SectionCard(title = "Which way does + go?") {
@@ -259,7 +259,7 @@ private const val PROBE_LIMIT = 5
 
 @Composable
 private fun Measure(state: UiState, vm: EddyViewModel, net: Int, busy: Boolean, plusTowardBigger: Boolean, onLinedUp: (Int) -> Unit) {
-    val canStep = state.currentGear == 1 && state.connected && state.writing == null && !state.reading
+    val canStep = state.currentGear == 1 && state.canChange && state.writing == null && !state.reading
     val towardBigger = if (plusTowardBigger) net else -net
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PagePadding, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item {
@@ -327,7 +327,7 @@ private fun Result(state: UiState, vm: EddyViewModel, net: Int, busy: Boolean, s
                         style = MaterialTheme.typography.bodyMedium,
                     )
                     Spacer(Modifier.height(12.dp))
-                    Button(onClick = vm.calibration::undoSteps, enabled = !busy && state.connected, modifier = Modifier.fillMaxWidth()) {
+                    Button(onClick = vm.calibration::undoSteps, enabled = !busy && state.canChange, modifier = Modifier.fillMaxWidth()) {
                         Text("Step back ${kotlin.math.abs(net)}")
                     }
                 }

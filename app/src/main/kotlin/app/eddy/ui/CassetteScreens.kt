@@ -674,7 +674,7 @@ private fun ApplyCassetteDialog(
         },
         confirmButton = {
             when {
-                mustShift -> TextButton(onClick = { onShiftTo(p.speeds) }, enabled = state.connected && !state.shifting) {
+                mustShift -> TextButton(onClick = { onShiftTo(p.speeds) }, enabled = state.canChange && !state.shifting) {
                     Text(if (state.shifting) "Shifting…" else "Shift to gear ${p.speeds}")
                 }
                 else -> TextButton(onClick = onConfirm, enabled = check.ok && state.canWrite) { Text("Use on bike") }

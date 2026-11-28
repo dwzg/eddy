@@ -104,6 +104,11 @@ class DeviceConfig(val entries: Map<String, String>) {
     val leftShifterVolts: Double? get() = entries["L_POWER"]?.toIntOrNull()?.div(100.0)
     val rightShifterVolts: Double? get() = entries["R_POWER"]?.toIntOrNull()?.div(100.0)
 
+    /** True when a front derailleur reports in: gears in `Q_TOTAL`, or a front firmware version. */
+    val hasFrontDerailleur: Boolean
+        get() = (entries["Q_TOTAL"]?.toIntOrNull() ?: 0) > 0 ||
+            entries["Q_Ver"]?.substringBefore(',')?.let { it.isNotBlank() && it.toDoubleOrNull() != 0.0 } == true
+
     /** Rear positions by gear (1-based), from `H_GEA[n]` or the MTB `GEARS[n]`. */
     val gearPositions: Map<Int, Int>
         get() = entries.mapNotNull { (k, v) ->

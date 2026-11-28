@@ -206,7 +206,7 @@ fun TuneTab(
 @Composable
 private fun ShiftBar(state: UiState, total: Int, onShift: (Boolean) -> Unit) {
     val gear = state.currentGear
-    val can = state.connected && !state.shifting && gear != null
+    val can = state.canChange && !state.shifting && gear != null
     SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             OutlinedButton(

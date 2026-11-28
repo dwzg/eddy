@@ -38,6 +38,10 @@ class FakeEds(
     var standingAt: Int = positions[startGear - 1]
         private set
     var rearBatteryRaw = 804
+    /** `H_NAME` in the config block, to pose as another model. */
+    var modelName = "EDS GeX"
+    /** Front gears (`Q_TOTAL`); above 0 the simulator reports a front derailleur. */
+    var frontGears = 0
     /** KeySwitch digits; the first three are the GeX slots [ab, a, c]. */
     var keySwitch = "12102112"
         private set
@@ -68,14 +72,14 @@ class FakeEds(
 
     fun configText(): String = buildString {
         append("L_Ver:3.26,L_POWER:284,R_Ver:4.33,R_POWER:286,\n")
-        append("Q_Ver:0.0,Q_POWER:0,H_Ver:22.4,3,H_POWER:$rearBatteryRaw,\n")
-        append("H_NAME:EDS GeX,\n")
+        append("Q_Ver:${if (frontGears > 0) "3.1" else "0.0"},Q_POWER:${if (frontGears > 0) 790 else 0},H_Ver:22.4,3,H_POWER:$rearBatteryRaw,\n")
+        append("H_NAME:$modelName,\n")
         append("TOTAL_CNT:${positions.size},NUM:$currentGear,PTOTECT:${if (racing) 1 else 2},KeySwitch:$keySwitch\n")
         append("RacingMode:${if (racing) 1 else 0},HRunCnt:4,RunTime:1,\n")
         append("ErrList:0x0,0x0,0x0\n")
         append("ERRCODE:0x0\n")
         positions.forEachIndexed { i, v -> append("H_GEA[${i + 1}]:$v,") }
-        append("Q_TOTAL:0,Q_NUM:1,Q_PTOTECT:0,\n")
+        append("Q_TOTAL:$frontGears,Q_NUM:1,Q_PTOTECT:0,\n")
         append("ANT_Ver:6.4,Q_CODE:0x0,\n")
         append("SYSFLAG:1_0_0_0,\n")
     }
